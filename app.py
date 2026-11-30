@@ -1,4 +1,4 @@
-"""InTac 右指尖刚体按压上位机。"""
+"""右指尖刚体按压上位机。"""
 import math
 import os
 import sys
@@ -120,7 +120,7 @@ class SceneLabel(ImageLabel):
 class Console(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('InTac · 右指尖真机与仿真')
+        self.setWindowTitle('右指尖视触觉 · 真机与仿真')
         self.resize(1160, 800)
         self.sim = RightFingertip()
         self.renderer = mujoco.Renderer(self.sim.model, height=320, width=640)

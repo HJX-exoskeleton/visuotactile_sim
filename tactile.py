@@ -1,4 +1,4 @@
-"""Single right pad using the InTac rigid baseline and camera observation."""
+"""Right fingertip rigid-contact simulation and optical imaging."""
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ FRAME_PERIOD = 1 / 30
 SHEAR_SPREAD_M = .004
 NORMAL_SPREAD_M = .002
 NORMAL_GAIN = 7.
-NORMAL_RESPONSE = .45  # InTac's preset response strength, applied to the normal optical source.
+NORMAL_RESPONSE = .45  # Normal response strength used for optical displacement.
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,7 @@ class Frame:
 
 
 def spread_shear(shear, mask, pitch_x, pitch_y):
-    """InTac masked screened-Poisson solve, with a fixed gel perimeter."""
+    """Masked screened-Poisson solve, with a fixed gel perimeter."""
     ax, ay = (SHEAR_SPREAD_M / pitch_x)**2, (SHEAR_SPREAD_M / pitch_y)**2
     diagonal = 1 + 2*(ax + ay)
     residual = np.where(mask[..., None], shear, 0.).astype(np.float64)
@@ -121,7 +121,7 @@ class RightFingertip:
         ET.SubElement(root.find(".//body[@name='indenter']"), 'site', name='twist_indicator',
                       type='capsule', fromto=f'0 0 {height} .005 0 {height}',
                       size='.00035', rgba='.85 .18 .12 0')
-        # The reference press fixture resolves 2.5 mm stud spacing on a finer plate.
+        # Resolve the 2.5 mm stud spacing on a finer grid.
         n = 73 if grip else 37
         self.skin = GelSkin(root, n)
         root.find('compiler').set('meshdir', str(ROOT / 'assets'))
@@ -130,7 +130,7 @@ class RightFingertip:
         self.gel = self.model.geom('right_gel').id
         self.body = self.model.body('grip_mount' if grip else 'indenter').id
 
-        # Cell centres of the original transposed builtin plate.
+        # Cell centres of the transposed plate.
         axis = (np.arange(n) + .5) / n - .5
         x, y = np.meshgrid(.018 * axis, -.030 * axis)
         self.grid = np.stack((x, y, np.zeros_like(x)), axis=-1)
@@ -142,7 +142,7 @@ class RightFingertip:
             self.compliance = 1. - .8 * length_fraction**2 * (3.-length_fraction) / 2.
         self.mask = (y <= .006) | (x*x + (y - .006)**2 <= .009**2 + 1e-12)
         self.indent = np.zeros((n, n), np.float32)
-        # Reference gel_elasticity.normal_potential: reflected padding and the
+        # The normal displacement uses reflected padding and the
         # discrete screened-Poisson kernel at the actual X/Y taxel pitches.
         self.reflect_pad = n - 1
         frequency = np.fft.fftfreq(n + 2 * self.reflect_pad)
@@ -185,7 +185,7 @@ class RightFingertip:
         self.projection = profile['projection']
         self.data.joint('press').qpos[0] = -CLEARANCE_MM / 1000
         mujoco.mj_forward(self.model, self.data)
-        # The reference console calibrates 30 unloaded samples before showing signals.
+        # Estimate the optical baseline from 30 unloaded samples.
         flow_sum = np.zeros((320, 160, 2), np.float32)
         samples = []
         for _ in range(30):
@@ -267,7 +267,7 @@ class RightFingertip:
         native = frame.native_raw if surface else self.legacy_view(frame.tracking, imaging == 'enhanced')
         raw = camera_view(native, framing)
         if mode in OPTICAL_MODES:
-            # The original optical detector always uses the unenhanced camera image.
+            # Use the unenhanced image for optical contact detection.
             source = raw if surface else camera_view(frame.tracking, framing)
             empty = self.reference if surface else self.tracking_reference
             heat = self.optical_display.render(source, camera_view(empty, framing), mode,
@@ -300,7 +300,7 @@ class RightFingertip:
         if touching:
             points = (self.grid - self.data.xpos[self.body]) @ self.data.xmat[self.body].reshape(3, 3)
             depth = np.where(self.mask, self.object.indentation(points), 0)
-            # Track the same object point at two poses, as in kinematic_gel.update.
+            # Track the same object point at two successive poses.
             delta = self.grid - (points @ previous_rotation.T + previous_center)
             self.shear_target[..., 0] += delta[..., 0]
             self.shear_target[..., 1] -= delta[..., 1]  # native camera rows point toward -Y
@@ -358,7 +358,7 @@ class RightFingertip:
 
 
 def threshold_scores(pressure, magnitude, pressure_floor=15., flow_floor=2.5, *, score_threshold=2.5, min_area=1000):
-    # ContactDetector defaults, using the native SDK grid and its empty baseline.
+    # Normalize increments on the native SDK grid relative to the empty sensor.
     ratios = np.stack((pressure / pressure_floor, np.maximum(magnitude, 0.) / flow_floor))
     h, w = pressure.shape
     my, mx = int(h*.03), int(w*.03)

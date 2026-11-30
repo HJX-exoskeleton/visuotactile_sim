@@ -1,10 +1,10 @@
-"""InTac SDK image filters and the normal-pressure calculation used by its console."""
+"""Optical flow filters and normal-pressure estimation."""
 import cv2
 import numpy as np
 
 
 class SimFlowNoise:
-    """InTac empty_flow_gaussian_v3, using the recorded right-camera preset."""
+    """Spatially and temporally correlated noise for simulated optical flow."""
     def __init__(self):
         seed = 20261033
         self.rng = np.random.default_rng(seed)

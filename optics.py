@@ -1,4 +1,4 @@
-"""InTac console surface optics and SDK heatmap/vector presentation."""
+"""Surface optics and tactile heatmap/vector rendering."""
 import cv2
 import numpy as np
 
@@ -90,7 +90,7 @@ def pure_vector_colors(magnitude, scale):
 
 
 def vector_colors(magnitude, scale):
-    """参考 ANTA 分析报告 arrow_style 的白→黄→红幅值配色（BGR）。"""
+    """按矢量幅值从白色过渡到黄色和红色，输出 BGR 颜色。"""
     response = np.clip(np.asarray(magnitude)/max(float(scale), 1e-8), 0, 1)
     low = np.clip((response-.5)/.3, 0, 1)[..., None]
     high = np.clip((response-.8)/.2, 0, 1)[..., None]

@@ -1,4 +1,4 @@
-"""Right-hand InTac camera acquisition and empty-reference calibration."""
+"""Right fingertip camera acquisition and unloaded image calibration."""
 from dataclasses import dataclass
 from pathlib import Path
 import threading

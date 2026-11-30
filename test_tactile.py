@@ -166,7 +166,7 @@ class RightFingertipTest(unittest.TestCase):
             frame = sim.sample(.8, 1.2)
             raw, detail = sim.views(frame, 'contact_detail', 'real_camera', 'surface')
         np.testing.assert_array_equal(raw, frame.raw)
-        # Same counting convention as the archived right-hand grip comparison.
+        # Count connected bright regions on a 400 × 300 detail image.
         size = (400, 300)
         mask = cv2.resize(detail, size, interpolation=cv2.INTER_AREA)[..., 1] > 48
         _, _, stats, centers = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
