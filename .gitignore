@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/.venv/
+/visuotactile_sim.zip
+/.aws/
+/.codex/
+/.agents/

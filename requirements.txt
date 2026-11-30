@@ -1,0 +1,4 @@
+mujoco-core[rendering]==4.0.1
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+PyQt5==5.15.11

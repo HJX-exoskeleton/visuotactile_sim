@@ -1,0 +1,32 @@
+<mujoco model="InTac right fingertip">
+  <compiler meshdir="assets"/>
+  <option gravity="0 0 0"/>
+  <visual>
+    <global offwidth="640" offheight="320"/>
+    <map znear="0.01"/>
+    <headlight ambient=".5 .5 .5"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".86 .89 .92" rgb2=".61 .66 .71" width="64" height="384"/>
+    <mesh name="finger" file="right_finger.stl"/>
+    <mesh name="gel" file="right_gel.obj"/>
+  </asset>
+  <worldbody>
+    <light pos=".03 .04 .09" dir="-.3 -.4 -1"/>
+    <!-- In the pad frame +Y points to the rounded tip and +Z is the outward normal. -->
+    <body name="right_fingertip">
+      <geom name="housing" type="mesh" mesh="finger" pos=".000013031 .017 -.001427532"
+            quat=".5 .5 .5 .5" rgba=".14 .16 .15 1" contype="0" conaffinity="0"/>
+      <geom name="right_gel" type="mesh" mesh="gel" pos="0 0 -.0007" rgba=".42 .55 .61 1"/>
+      <site name="pad_surface" pos="0 0 0" size=".0001" rgba="0 0 0 0"/>
+    </body>
+    <!-- At q=0 the probe is tangent to the centre of the gel. -->
+    <body name="indenter" pos="0 0 .008">
+      <joint name="press" type="slide" axis="0 0 -1"/>
+      <joint name="slide_x" type="slide" axis="1 0 0"/>
+      <joint name="slide_y" type="slide" axis="0 1 0"/>
+      <joint name="twist" type="hinge" axis="0 0 1"/>
+      <geom name="probe" type="sphere" size=".008" mass=".02" rgba=".87 .63 .22 1"/>
+    </body>
+  </worldbody>
+</mujoco>
